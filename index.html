@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Neural Chip Installation</title>
+	<meta charset="utf-8">
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+	<style>
+		body {
+			font-family: 'Poppins', sans-serif;
+			background: linear-gradient(135deg, #0a0f2d, #172a45);
+			color: white;
+			margin: 0;
+			padding: 20px;
+		}
+
+		h1, h2 { text-align: center; text-shadow: 0 0 12px #00aaff; }
+		h1 { font-size: 36px; font-weight: 600; }
+		h2 { font-size: 28px; margin-top: 30px; }
+
+		p { text-align: center; font-size: 14px; opacity: 0.8; }
+
+		form {
+			width: 80%;
+			margin: 20px auto;
+			background: #101b33;
+			padding: 20px;
+			border-radius: 15px;
+			box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+		}
+
+		label { margin-top: 10px; font-weight: 600; width: 100%; text-align: center; }
+		input[type=text], input[type=email], input[type=tel] {
+			width: 70%; padding: 12px; margin: 6px 0; border-radius: 8px; border: none;
+			background: #0d162b; color: white; font-size: 16px; text-align: center; transition: 0.3s;
+		}
+
+		input[type=submit] {
+			width: 40%; padding: 14px; font-size: 16px; font-weight: bold;
+			background: #00aaff; border: none; border-radius: 10px; cursor: pointer;
+			margin-top: 10px; transition: 0.3s; color: black;
+		}
+		input[type=submit]:hover { background: #00ddff; box-shadow: 0 0 12px #00ddff; }
+
+		.month-selector {
+			display: flex; justify-content: center; flex-wrap: nowrap; overflow-x: auto; margin-bottom: 15px; gap: 5px;
+		}
+		.month-button {
+			padding: 10px 15px; background: #1b2e4d; border: 2px solid #00aaff;
+			border-radius: 15px; cursor: pointer; font-weight: 600; transition: 0.3s; white-space: nowrap; color: #fff;
+		}
+		.month-button.selected { background: #00cc66; border-color: #00ff88; box-shadow: 0 0 12px #00ff88; color: black; }
+		.month-button:hover { background: #00aaff; color: black; }
+
+		.calendar {
+			display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; width: 80%; margin: auto;
+		}
+
+		.day {
+			background: #1b2e4d; border-radius: 15px; padding: 12px;
+			display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+			box-shadow: 0 0 8px rgba(0, 170, 255, 0.3); transition: 0.2s;
+		}
+		.day:hover { transform: translateY(-3px); box-shadow: 0 0 15px #00aaff; }
+
+		.day-number { font-size: 18px; font-weight: bold; margin-bottom: 6px; color: #00aaff; }
+
+		.hours-grid {
+			display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 100%;
+		}
+
+		.hour-button {
+			padding: 6px 0; border-radius: 6px;
+			border: none; cursor: pointer; font-size: 14px; transition: 0.2s;
+			text-align: center;
+		}
+		.hour-button.free { background: #00cc66; color: black; }
+		.hour-button.booked { background: #ff4444; color: white; cursor: not-allowed; }
+		.hour-button.selected-hour { background: #00ffff; color: black; box-shadow: 0 0 8px #00ffff; }
+
+		.day.booked .day-number { color: #ff4444; }
+		.day.booked { opacity: 0.7; }
+
+		/* Popup style */
+		.popup {
+			position: fixed;
+			top: 20px;
+			right: 20px;
+			background: #00aaff;
+			color: black;
+			padding: 15px 25px;
+			border-radius: 10px;
+			font-weight: bold;
+			font-size: 16px;
+			box-shadow: 0 0 15px #00ddff;
+			opacity: 0;
+			transform: translateY(-20px);
+			transition: 0.5s ease;
+			z-index: 1000;
+		}
+		.popup.show {
+			opacity: 1;
+			transform: translateY(0);
+		}
+
+		.neural-slogan {
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 28px;
+    background: linear-gradient(90deg, #00aaff, #00ff88, #ff44aa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 8px rgba(0,170,255,0.6), 0 0 15px rgba(0,255,136,0.4);
+    animation: neonGlow 2s infinite alternate;
+    margin-top: 20px;
+}
+
+		/* Responsive */
+		@media (max-width: 768px) { form { width: 95%; padding: 15px; } input[type=submit]{ font-size:15px; padding:12px; } .day { padding: 10px; } .hour-button { font-size:13px; } }
+		@media (max-width: 480px) { .calendar { grid-template-columns: repeat(4,1fr); } h1 { font-size:28px; } h2 { font-size:22px; } }
+		@media (max-width: 360px) { .calendar { grid-template-columns: repeat(3,1fr); gap:5px; } .hour-button { font-size:12px; } }
+	</style>
+</head>
+<body>
+
+	<h1>Neural Chip Installation Booking</h1>
+	<p>Select a date and time to book your neural chip installation.</p>
+
+<h3 class="neural-slogan">Stay neural, stay natural!</h3>
+
+	<form id="bookingForm">
+		<label>Full Name:</label><input type="text" id="fullname" required>
+		<label>Email:</label><input type="email" id="email" required>
+		<label>Phone Number:</label><input type="tel" id="phone" required>
+		<label>Selected Date:</label><input type="text" id="selectedDate" readonly required>
+		<label>Selected Hour:</label><input type="text" id="selectedHour" readonly required>
+		<input type="submit" value="Book">
+	</form>
+
+	<h2>2026 Calendar</h2>
+	<div class="month-selector" id="monthSelector"></div>
+	<div class="calendar" id="calendar"></div>
+
+	<div class="popup" id="popup"></div>
+
+	<script>
+		const calendar = document.getElementById("calendar");
+		const selectedDateInput = document.getElementById("selectedDate");
+		const selectedHourInput = document.getElementById("selectedHour");
+		const monthSelector = document.getElementById("monthSelector");
+		const popup = document.getElementById("popup");
+
+		const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+		let currentMonth = 0;
+		const hours = ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"];
+
+		// Realistic bookings
+		const bookedData = {
+			"2026-01-02":["09:00","10:00"], "2026-01-03":["11:00"], "2026-01-05":["09:00","11:00","14:00"],
+			"2026-01-07":["12:00","13:00"], "2026-01-10":["09:00","15:00"], "2026-01-12":["10:00","12:00","15:00"],
+			"2026-01-15":["09:00","14:00"], "2026-01-18":["11:00","13:00"], "2026-01-20":["09:00","13:00","16:00"]
+		};
+
+		function daysInMonth(month, year){ return new Date(year, month+1,0).getDate(); }
+
+		function renderCalendar(month){
+			calendar.innerHTML="";
+			const year=2026;
+			const totalDays = daysInMonth(month, year);
+
+			for(let day=1; day<=totalDays; day++){
+				const dateStr = `${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+				const div = document.createElement("div");
+				div.classList.add("day");
+
+				const dayNumDiv = document.createElement("div");
+				dayNumDiv.classList.add("day-number");
+				dayNumDiv.textContent = day;
+				div.appendChild(dayNumDiv);
+
+				const hoursGrid = document.createElement("div");
+				hoursGrid.classList.add("hours-grid");
+
+				hours.forEach(hour=>{
+					const btn = document.createElement("button");
+					btn.textContent = hour;
+					btn.classList.add("hour-button");
+					if(bookedData[dateStr]?.includes(hour)) btn.classList.add("booked"); else btn.classList.add("free");
+
+					btn.addEventListener("click",(e)=>{
+						e.stopPropagation();
+						if(btn.classList.contains("booked")) return;
+						selectedDateInput.value = dateStr;
+						selectedHourInput.value = hour;
+						document.querySelectorAll(".hour-button").forEach(b=>b.classList.remove("selected-hour"));
+						btn.classList.add("selected-hour");
+					});
+
+					hoursGrid.appendChild(btn);
+				});
+
+				div.appendChild(hoursGrid);
+
+				if(bookedData[dateStr]?.length===hours.length) div.classList.add("booked");
+				calendar.appendChild(div);
+			}
+		}
+
+		function renderMonthButtons(){
+			monthSelector.innerHTML="";
+			months.forEach((name,index)=>{
+				const btn = document.createElement("div");
+				btn.classList.add("month-button");
+				btn.textContent = name;
+				if(index===currentMonth) btn.classList.add("selected");
+				btn.addEventListener("click",()=>{
+					currentMonth=index;
+					document.querySelectorAll(".month-button").forEach(b=>b.classList.remove("selected"));
+					btn.classList.add("selected");
+					renderCalendar(currentMonth);
+				});
+				monthSelector.appendChild(btn);
+			});
+		}
+
+		renderMonthButtons();
+		renderCalendar(currentMonth);
+
+		function showPopup(message){
+			popup.textContent = message;
+			popup.classList.add("show");
+			setTimeout(()=>{ popup.classList.remove("show"); }, 2500);
+		}
+
+		document.getElementById("bookingForm").addEventListener("submit",function(e){
+			e.preventDefault();
+			if(!selectedDateInput.value || !selectedHourInput.value){ showPopup("Please select date and time!"); return; }
+			const date = selectedDateInput.value;
+			const hour = selectedHourInput.value;
+			if(!bookedData[date]) bookedData[date]=[];
+			bookedData[date].push(hour);
+			renderCalendar(currentMonth);
+			showPopup("Booking successful!");
+			this.reset(); selectedDateInput.value=""; selectedHourInput.value="";
+		});
+	</script>
+
+</body>
+</html>
